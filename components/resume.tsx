@@ -6,9 +6,26 @@ export function Resume({ resume }: { resume: ResumeData }) {
     .map((category) => ({ category, credits: resume.credits[category] ?? [] }))
     .filter((g) => g.credits.length > 0);
 
+  const header = [
+    { term: "Union", value: resume.unionStatus },
+    { term: "Height", value: resume.height },
+    { term: "Hair", value: resume.hair },
+    { term: "Eyes", value: resume.eyes },
+  ].filter((f): f is { term: string; value: string } => Boolean(f.value));
+
   return (
     <Section id="resume" title="Resume">
-      <p className="-mt-4 mb-10">
+      {header.length > 0 && (
+        <dl className="-mt-4 mb-6 flex flex-wrap gap-x-8 gap-y-2">
+          {header.map((f) => (
+            <div key={f.term} className="flex items-baseline gap-2">
+              <dt className="label">{f.term}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className={header.length > 0 ? "mb-10" : "-mt-4 mb-10"}>
         <a className="link" href="/resume.pdf" download="raphael-cabrera-resume.pdf">
           Download PDF
         </a>

@@ -1,25 +1,18 @@
-import { Image } from "@/components/image";
-import { type Actor, tagline } from "@/lib/actor";
+import { LookControls } from "@/components/look-controls";
+import { type Actor, headshotForLook, tagline } from "@/lib/actor";
 
 export function Hero({ actor }: { actor: Actor }) {
-  const primary = actor.headshots[0];
   const rep = actor.representation;
   const hasRep = rep && Object.values(rep).some(Boolean);
 
   return (
-    <section aria-labelledby="name" className="grid gap-8 pt-6 pb-14 sm:pt-10 md:grid-cols-[5fr_6fr] md:items-end md:gap-12 md:pb-20">
-      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
-        <Image
-          src={primary.src}
-          alt={primary.alt}
-          fill
-          preload
-          fetchPriority="high"
-          // Single column below md; ~5/11 of the 72rem page above it.
-          sizes="(min-width: 1152px) 500px, (min-width: 768px) 44vw, 100vw"
-          className="object-cover"
-        />
-      </div>
+    <section aria-labelledby="name" className="grid gap-8 pt-6 pb-14 sm:pt-10 md:grid-cols-[5fr_6fr] md:items-center md:gap-12 md:pb-20">
+      <LookControls
+        headshots={{
+          commercial: headshotForLook("commercial", actor.headshots),
+          theatrical: headshotForLook("theatrical", actor.headshots),
+        }}
+      />
 
       <div>
         <h1 id="name" className="text-h1">{actor.name}</h1>

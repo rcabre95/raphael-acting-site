@@ -7,13 +7,23 @@
  * PLACEHOLDER values are marked. Search this file for "PLACEHOLDER" before launch.
  */
 
+import type { Look } from "@/lib/look";
+
+/** All headshots are 2:3 portrait (e.g. 1751×2625); cards crop to 2:3 with object-fit. */
+export const headshotAspect = { width: 2, height: 3 } as const;
+
 export type Headshot = {
-  /** Path under public/, e.g. "/headshots/commercial.jpg". 4:5 portrait crop. */
+  /** Path under public/, e.g. "/headshots/commercial.jpg". 2:3 portrait. */
   src: string;
   /** Describe the photo for someone who can't see it: framing, expression, wardrobe. */
   alt: string;
   /** Short look name shown under the photo, e.g. "Commercial" or "Theatrical". */
   label: string;
+  /**
+   * Tag one headshot per look. The hero card stack shows the tagged pair;
+   * untagged headshots appear only in the Headshots grid.
+   */
+  look?: Look;
 };
 
 export type Representation = {
@@ -41,6 +51,11 @@ export type Training = {
 };
 
 export type Resume = {
+  /** Header line casting expects at the top of a resume. Each is optional. */
+  unionStatus?: string;
+  height?: string;
+  hair?: string;
+  eyes?: string;
   /** Groups render in the order of `creditCategories`. Empty or missing groups are skipped. */
   credits: Partial<Record<CreditCategory, Credit[]>>;
   training: Training[];
@@ -64,8 +79,8 @@ export type Actor = {
   siteUrl: string;
   email: string;
   representation?: Representation;
-  /** The first headshot is the primary one: hero image and Open Graph image. */
-  headshots: [Headshot, ...Headshot[]];
+  /** All looks, shown in the Headshots grid. Tag exactly one per look with `look`. */
+  headshots: Headshot[];
   resume: Resume;
   /** Two or three sentences. Also used in the meta description. */
   bio: string;
@@ -95,13 +110,15 @@ export const actor: Actor = {
   headshots: [
     {
       src: "/headshots/commercial.jpg",
-      alt: "PLACEHOLDER: Raphael Cabrera smiling at the camera, light blue shirt, neutral background.",
+      alt: "Raphael Cabrera smiling, in a navy polo against a charcoal backdrop.",
       label: "Commercial",
+      look: "commercial",
     },
     {
       src: "/headshots/theatrical.jpg",
-      alt: "PLACEHOLDER: Raphael Cabrera with a serious expression, dark jacket, low-key lighting.",
+      alt: "Raphael Cabrera with a serious expression, in a maroon sweater against a dark green backdrop.",
       label: "Theatrical",
+      look: "theatrical",
     },
     {
       src: "/headshots/voice.jpg",
@@ -110,8 +127,12 @@ export const actor: Actor = {
     },
   ],
 
-  // PLACEHOLDER: every credit, training entry, and skill.
+  // PLACEHOLDER: header fields, every credit, training entry, and skill.
   resume: {
+    unionStatus: "Non-union",
+    height: "5'10\"",
+    hair: "Black",
+    eyes: "Brown",
     credits: {
       Film: [
         { project: "Placeholder Feature", role: "Supporting", company: "Dir. Jane Director" },
@@ -151,5 +172,14 @@ export const actor: Actor = {
 /** The line under the name, also the start of the meta description. */
 export const tagline = `${actor.role} · ${actor.location}`;
 
-/** The primary headshot: hero image and Open Graph image. */
-export const primaryHeadshot = actor.headshots[0];
+/** The headshot tagged for a look. Throws (failing the build) if none is tagged. */
+export function headshotForLook(look: Look, headshots: Headshot[] = actor.headshots): Headshot {
+  const tagged = headshots.filter((h) => h.look === look);
+  if (tagged.length !== 1) {
+    throw new Error(`Expected exactly one headshot tagged look: "${look}", found ${tagged.length}.`);
+  }
+  return tagged[0];
+}
+
+/** Open Graph image: always the commercial headshot, whatever look is active. */
+export const primaryHeadshot = headshotForLook("commercial");

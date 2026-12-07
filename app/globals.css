@@ -7,31 +7,64 @@
  *   --color-fg  -> text-fg, border-fg, ...
  *   --text-h1   -> text-h1
  *
- * Contrast (WCAG AA, measured): fg 15.4:1, muted 6.3:1, accent 6.0:1 on bg;
- * all stay >= 5.3:1 on surface. Accent is used for link text, so keep it >= 4.5:1.
- * Light only: the warm off-white is part of the look; no dark mode.
+ * Two looks, keyed off <html data-look>. Only --bg, --surface, --accent and
+ * --accent-2 change between them; text, muted, rule and layout are shared.
+ * No data-look attribute (JS disabled) renders the commercial palette.
+ *
+ * Contrast (WCAG AA 4.5:1), measured on bg / surface:
+ *                 commercial     theatrical
+ *   text          15.86 / 14.13  15.87 / 14.22
+ *   muted          6.75 /  6.01   6.75 /  6.05
+ *   accent        11.82 / 10.54   9.43 /  8.45
+ *   accent-2       7.83 /  6.98   8.23 /  7.37
+ *   bg on accent  11.82           9.43          (pressed toggle)
  */
+
+/* Registered so the palette shift can transition (unregistered custom properties snap). */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #f4f4f6; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #e7e7ec; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #253050; }
+@property --accent-2 { syntax: "<color>"; inherits: true; initial-value: #4c4b54; }
+
 :root {
   color-scheme: light;
 
-  --bg: #f5f1ea;      /* warm off-white */
-  --surface: #ebe5db; /* image placeholder fill behind photos */
-  --fg: #1c1a17;      /* near-black, warm */
-  --muted: #5f574d;   /* secondary text */
-  --rule: #ddd5c8;    /* hairlines (decorative) */
-  --accent: #8c4a2c;  /* muted terracotta: links, focus ring */
+  /* Shared by both looks */
+  --text: #1a1a19;    /* near-black */
+  --muted: #55555a;   /* secondary text, neutral */
+  --rule: #d9d9dc;    /* hairlines (decorative), neutral so it sits on both looks */
+
+  /* Commercial look (also the no-JS default) */
+  --bg: #f4f4f6;
+  --surface: #e7e7ec; /* fill behind photos */
+  --accent: #253050;  /* navy: links, focus ring, pressed toggle */
+  --accent-2: #4c4b54; /* labels and resume headings */
 
   --page: 72rem;      /* max content width */
   --measure: 40rem;   /* prose width */
+
+  transition:
+    --bg 200ms ease,
+    --surface 200ms ease,
+    --accent 200ms ease,
+    --accent-2 200ms ease;
+}
+
+:root[data-look="theatrical"] {
+  --bg: #f2f5f3;
+  --surface: #e2eae6;
+  --accent: #6b2a3f;  /* oxblood */
+  --accent-2: #2f4f45; /* deep green */
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
-  --color-fg: var(--fg);
+  --color-fg: var(--text);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
 
   /* Fonts (CSS variables injected by next/font in app/layout.tsx) */
   --font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
@@ -92,10 +125,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    :root,
     *,
     *::before,
     *::after {
-      transition-duration: 0.01ms !important;
+      transition: none !important;
     }
   }
 }
@@ -121,6 +155,59 @@
     line-height: var(--text-meta--line-height);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-muted);
+    color: var(--color-accent-2);
+  }
+
+  /*
+   * Hero card stack. Which card is in front comes from html[data-look], so the
+   * server HTML is the same for both looks and there is no flash on load.
+   */
+  .stack-card {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    transition:
+      transform 200ms ease,
+      opacity 200ms ease;
+  }
+
+  /* Front: the active look. Commercial when data-look is commercial or absent. */
+  :root:not([data-look="theatrical"]) .stack-card[data-card="commercial"],
+  :root[data-look="theatrical"] .stack-card[data-card="theatrical"] {
+    z-index: 1;
+    transform: none;
+  }
+
+  /* Back: offset up and right, slightly rotated, so its edge pokes out. */
+  :root:not([data-look="theatrical"]) .stack-card[data-card="theatrical"],
+  :root[data-look="theatrical"] .stack-card[data-card="commercial"] {
+    z-index: 0;
+    transform: translate(6%, -4%) rotate(3deg);
+    opacity: 0.85;
+  }
+
+  /* The back card's "show" button: only on the back card, only once JS has run. */
+  .stack-show {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+  :root:not([data-look]) .stack-show,
+  :root:not([data-look="theatrical"]) [data-card="commercial"] .stack-show,
+  :root[data-look="theatrical"] [data-card="theatrical"] .stack-show {
+    display: none;
+  }
+  /* Inset ring: the card clips overflow, so an outset outline would be cut off. */
+  .stack-show:focus-visible {
+    outline-offset: -4px;
+  }
+  .stack-card:has(.stack-show:hover) {
+    opacity: 1;
+  }
+
+  /* Controls that need JS (the look toggle) are hidden until the init script runs. */
+  :root:not([data-look]) .js-only {
+    display: none;
   }
 }
