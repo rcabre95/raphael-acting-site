@@ -43,11 +43,11 @@ export type Credit = {
   company: string;
 };
 
+/** One class or level. Rendered as: course, then "Instructor (School)". */
 export type Training = {
-  /** School, studio, or program. */
+  course: string;
+  instructor: string;
   school: string;
-  /** What was studied, levels completed, or the instructor. */
-  detail: string;
 };
 
 export type Resume = {
@@ -134,18 +134,17 @@ export const actor: Actor = {
     unionStatus: "Non-union",
     height: "6'0\"",
     hair: "Black",
-    eyes: "Brown",
+    eyes: "Dark Brown",
     voiceType: "Baritone",
     credits: {
-      "Film/TV": [{ project: "Divorce Party", role: "Supporting", company: "Yes, And Talent LLC" }],
+      "Film/TV": [{ project: "Divorce Party", role: "Jack (Supporting)", company: "Yes, And Talent LLC" }],
     },
     training: [
-      {
-        school: "Acting Studio Chicago",
-        detail:
-          "Core Acting Program, Levels 1 to 4 (Joshua Moaney, Jennie Moreau, Sarafina Vecchio, Christy Arington)",
-      },
-      { school: "Acting Studio Chicago", detail: "Beginning Voiceover (Norm Boucher)" },
+      { course: "Core Acting Program: Level 1", instructor: "Joshua Moaney", school: "Acting Studio Chicago" },
+      { course: "Core Acting Program: Level 2", instructor: "Jennie Moreau", school: "Acting Studio Chicago" },
+      { course: "Core Acting Program: Level 3", instructor: "Sarafina Vecchio", school: "Acting Studio Chicago" },
+      { course: "Core Acting Program: Level 4", instructor: "Christy Arington", school: "Acting Studio Chicago" },
+      { course: "Beginning Voiceover", instructor: "Norm Boucher", school: "Acting Studio Chicago" },
     ],
     specialSkills: [
       "Guitar",
@@ -159,6 +158,7 @@ export const actor: Actor = {
       "Video gaming",
       "Software engineer (professional)",
       "Valid driver's license",
+      "Valid US passport",
     ],
   },
 

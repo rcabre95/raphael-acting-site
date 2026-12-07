@@ -72,10 +72,11 @@ export function Resume({ resume }: { resume: ResumeData }) {
           <div>
             <h3 className="label mb-3 border-b border-rule pb-2">Training</h3>
             <ul className="grid gap-3">
+              {/* Stacked on phones; from sm up, course aligns with the credit title column. */}
               {resume.training.map((t) => (
-                <li key={`${t.school}-${t.detail}`} className="grid gap-x-6 sm:grid-cols-3">
-                  <span className="font-medium">{t.school}</span>
-                  <span className="text-muted sm:col-span-2">{t.detail}</span>
+                <li key={`${t.course}-${t.instructor}`} className="grid gap-x-6 sm:grid-cols-3">
+                  <span className="font-medium">{t.course}</span>
+                  <span className="text-muted sm:col-span-2">{`${t.instructor} (${t.school})`}</span>
                 </li>
               ))}
             </ul>
