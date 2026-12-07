@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Tune the site from here.
+ *
+ * Raw values live on :root. The @theme block maps them to Tailwind utilities:
+ *   --color-fg  -> text-fg, border-fg, ...
+ *   --text-h1   -> text-h1
+ *
+ * Contrast (WCAG AA, measured): fg 15.4:1, muted 6.3:1, accent 6.0:1 on bg;
+ * all stay >= 5.3:1 on surface. Accent is used for link text, so keep it >= 4.5:1.
+ * Light only: the warm off-white is part of the look; no dark mode.
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #f5f1ea;      /* warm off-white */
+  --surface: #ebe5db; /* image placeholder fill behind photos */
+  --fg: #1c1a17;      /* near-black, warm */
+  --muted: #5f574d;   /* secondary text */
+  --rule: #ddd5c8;    /* hairlines (decorative) */
+  --accent: #8c4a2c;  /* muted terracotta: links, focus ring */
+
+  --page: 72rem;      /* max content width */
+  --measure: 40rem;   /* prose width */
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+
+  /* Fonts (CSS variables injected by next/font in app/layout.tsx) */
+  --font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale */
+  --text-meta: 0.8125rem;   /* 13px: labels */
+  --text-meta--line-height: 1.5;
+  --text-body: 1rem;        /* 16px */
+  --text-body--line-height: 1.65;
+  --text-lede: 1.1875rem;   /* 19px: role · location line, About */
+  --text-lede--line-height: 1.5;
+  --text-h3: 1.0625rem;     /* 17px: resume group headings */
+  --text-h3--line-height: 1.4;
+  --text-h2: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  --text-h2--line-height: 1.2;
+  --text-h1: clamp(2.5rem, 1.8rem + 3vw, 4rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.015em;
+
+  --container-page: var(--page);
+  --container-measure: var(--measure);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* Visible, consistent focus ring for keyboard users. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Text link: accent color, quiet underline that firms up on hover. */
+  .link {
+    color: var(--color-accent);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    transition: text-decoration-color 120ms ease;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Small uppercase label: section eyebrows, headshot labels. */
+  .label {
+    font-size: var(--text-meta);
+    line-height: var(--text-meta--line-height);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+}
