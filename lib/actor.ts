@@ -3,8 +3,6 @@
  *
  * Optional fields: leave them out (or set them to undefined) and the page
  * skips them. Nothing renders a "coming soon" placeholder.
- *
- * PLACEHOLDER values are marked. Search this file for "PLACEHOLDER" before launch.
  */
 
 import type { Look } from "@/lib/look";
@@ -33,10 +31,12 @@ export type Representation = {
   phone?: string;
 };
 
-export const creditCategories = ["Film", "TV", "Theatre", "Commercial"] as const;
+/** Resume groups, in display order. Groups with no credits are not rendered. */
+export const creditCategories = ["Film/TV", "Theatre", "Commercial"] as const;
 export type CreditCategory = (typeof creditCategories)[number];
 
 export type Credit = {
+  /** Title of the work. Rendered as a <cite>, so it displays in italics. */
   project: string;
   role: string;
   /** Production company, theatre, or director, as it should read on the resume. */
@@ -51,22 +51,33 @@ export type Training = {
 };
 
 export type Resume = {
-  /** Header line casting expects at the top of a resume. Each is optional. */
+  /**
+   * Stats line casting expects at the top of a resume, rendered as
+   * "Non-union · 6'0" · Hair: Black · Eyes: Brown · Voice: Baritone".
+   * Each is optional. Playing age is intentionally not part of the model.
+   */
   unionStatus?: string;
   height?: string;
   hair?: string;
   eyes?: string;
+  voiceType?: string;
   /** Groups render in the order of `creditCategories`. Empty or missing groups are skipped. */
   credits: Partial<Record<CreditCategory, Credit[]>>;
   training: Training[];
   specialSkills: string[];
 };
 
+export type Link = {
+  href: string;
+  /** Visible link text. Defaults to the platform name, e.g. "IMDb". */
+  label?: string;
+};
+
 export type Links = {
-  actorsAccess?: string;
-  castingNetworks?: string;
-  imdb?: string;
-  instagram?: string;
+  actorsAccess?: Link;
+  castingNetworks?: Link;
+  imdb?: Link;
+  instagram?: Link;
 };
 
 export type Actor = {
@@ -98,15 +109,12 @@ export const actor: Actor = {
   siteUrl: "https://raphaelcabrera.com",
   email: "hello@raphaelcabrera.com",
 
-  // PLACEHOLDER: all representation values.
+  // No agent name or phone: the site never shows a phone number.
   representation: {
-    agency: "Placeholder Talent Agency",
-    agent: "Agent Name",
-    email: "agent@example.com",
-    phone: "(312) 555-0100",
+    agency: "SCE Agency",
+    email: "bookings@sceagency.com",
   },
 
-  // PLACEHOLDER: images in public/headshots/ and their alt text.
   headshots: [
     {
       src: "/headshots/commercial.jpg",
@@ -120,48 +128,45 @@ export const actor: Actor = {
       label: "Theatrical",
       look: "theatrical",
     },
-    {
-      src: "/headshots/voice.jpg",
-      alt: "PLACEHOLDER: Raphael Cabrera in a studio setting, relaxed half smile.",
-      label: "Voice / Character",
-    },
   ],
 
-  // PLACEHOLDER: header fields, every credit, training entry, and skill.
   resume: {
     unionStatus: "Non-union",
-    height: "5'10\"",
+    height: "6'0\"",
     hair: "Black",
     eyes: "Brown",
+    voiceType: "Baritone",
     credits: {
-      Film: [
-        { project: "Placeholder Feature", role: "Supporting", company: "Dir. Jane Director" },
-        { project: "Placeholder Short", role: "Lead", company: "Dir. John Director" },
-      ],
-      TV: [{ project: "Placeholder Series", role: "Co-Star", company: "Network / Studio" }],
-      Theatre: [
-        { project: "Placeholder Play", role: "Character Name", company: "Placeholder Theatre Co." },
-        { project: "Another Play", role: "Ensemble", company: "Storefront Theatre" },
-      ],
-      Commercial: [{ project: "Placeholder Brand", role: "Principal", company: "Placeholder Agency" }],
+      "Film/TV": [{ project: "Divorce Party", role: "Supporting", company: "Yes, And Talent LLC" }],
     },
     training: [
-      { school: "Placeholder Acting Studio", detail: "On-Camera Technique, Levels 1–3" },
-      { school: "Placeholder Improv Theater", detail: "Improv Program, Levels A–E" },
-      { school: "Placeholder Voice Studio", detail: "Commercial & Animation VO" },
+      {
+        school: "Acting Studio Chicago",
+        detail:
+          "Core Acting Program, Levels 1 to 4 (Joshua Moaney, Jennie Moreau, Sarafina Vecchio, Christy Arington)",
+      },
+      { school: "Acting Studio Chicago", detail: "Beginning Voiceover (Norm Boucher)" },
     ],
-    specialSkills: ["Placeholder skill", "Bilingual (placeholder)", "Dialects (placeholder)"],
+    specialSkills: [
+      "Guitar",
+      "Bass guitar",
+      "Voiceover",
+      "Boxing (trained)",
+      "Running",
+      "Weight training",
+      "Certified personal trainer (former)",
+      "Food service",
+      "Video gaming",
+      "Software engineer (professional)",
+      "Valid driver's license",
+    ],
   },
 
-  // PLACEHOLDER
-  bio: "Placeholder bio. Raphael is a Chicago-based actor and voice actor working in film, theatre, and commercial. Replace this with two or three sentences in your own voice.",
+  bio: "I'm a Chicago actor and voice actor with a baritone voice and a lot of range between those two headshots. I trained through Acting Studio Chicago's Core Acting Program and its voiceover track. When I'm not on set, I'm playing guitar, lifting weights, or sketching out my next software idea.",
 
-  // PLACEHOLDER: set the ones you have; remove the rest.
+  // Unset profiles are not rendered.
   links: {
-    actorsAccess: "https://resumes.actorsaccess.com/placeholder",
-    castingNetworks: "https://app.castingnetworks.com/talent/public-profile/placeholder",
-    imdb: undefined,
-    instagram: "https://www.instagram.com/placeholder",
+    instagram: { href: "https://instagram.com/itsraphaelcabrera", label: "@itsraphaelcabrera" },
   },
 
   // Unset until real media exists. The Reel / VO section is hidden while both are unset.

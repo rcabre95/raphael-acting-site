@@ -14,7 +14,7 @@ npm run build      # / must show as ○ (Static)
 
 Everything on the page comes from `lib/actor.ts`. Optional fields (representation, links, `reelUrl`, `voDemoUrl`) are skipped when unset; nothing shows a "coming soon".
 
-- **Headshots:** put files in `public/headshots/`, 4:5 portrait. The first entry is the hero and the Open Graph image. The download link serves the original file.
+- **Headshots:** put files in `public/headshots/`, 2:3 portrait (e.g. 1751×2625). Tag exactly one with `look: "commercial"` and one with `look: "theatrical"`: those form the hero card stack, and the commercial one is the Open Graph image. Every headshot appears in the grid with a download link to the original file.
 - **Reel:** any YouTube or Vimeo URL (watch, share, unlisted, or embed form). An unrecognized URL fails the build.
 - **VO demo:** drop an MP3 in `public/` and set `voDemoUrl: "/vo-demo.mp3"`.
 - **Resume PDF:** replace `public/resume.pdf` (same filename).
@@ -27,5 +27,4 @@ Use `components/image.tsx`, not `next/image`. `alt` is required; for a purely de
 
 ## Before launch
 
-- Search `lib/actor.ts` for `PLACEHOLDER` and replace every value.
-- Replace the three placeholder JPGs in `public/headshots/` and `public/resume.pdf`.
+- Replace `public/resume.pdf` with the real resume (same filename).

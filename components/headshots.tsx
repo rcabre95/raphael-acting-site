@@ -15,7 +15,8 @@ function downloadName(name: string, label: string, src: string) {
 export function Headshots({ actor }: { actor: Actor }) {
   return (
     <Section id="headshots" title="Headshots">
-      <ul className="grid gap-8 sm:grid-cols-3 sm:gap-5">
+      {/* Two looks: two columns from sm up, capped so 2:3 portraits don't get oversized. */}
+      <ul className="grid max-w-3xl gap-8 sm:grid-cols-2 sm:gap-6">
         {actor.headshots.map((shot) => (
           <li key={shot.src}>
             <figure>
@@ -24,7 +25,7 @@ export function Headshots({ actor }: { actor: Actor }) {
                   src={shot.src}
                   alt={shot.alt}
                   fill
-                  sizes="(min-width: 1152px) 370px, (min-width: 640px) 31vw, 100vw"
+                  sizes="(min-width: 832px) 372px, (min-width: 640px) 45vw, 100vw"
                   className="object-cover"
                 />
               </div>

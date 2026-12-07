@@ -5,9 +5,9 @@ import { Image } from "@/components/image";
 import { Resume } from "@/components/resume";
 import { actor, headshotForLook } from "@/lib/actor";
 
-describe("Home page", () => {
-  const html = renderToStaticMarkup(<Home />);
+const html = renderToStaticMarkup(<Home />);
 
+describe("Home page", () => {
   it("has exactly one h1, the actor's name", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toMatch(new RegExp(`<h1[^>]*>${actor.name}</h1>`));
@@ -46,19 +46,67 @@ describe("Image wrapper", () => {
   });
 });
 
-describe("Resume header", () => {
+describe("Resume stats line", () => {
   const base = { credits: {}, training: [], specialSkills: [] };
 
-  it("renders only the fields that are set", () => {
-    const html = renderToStaticMarkup(<Resume resume={{ ...base, unionStatus: "SAG-AFTRA", eyes: "Brown" }} />);
-    expect(html).toContain("<dt class=\"label\">Union</dt><dd>SAG-AFTRA</dd>");
-    expect(html).toContain("<dd>Brown</dd>");
-    expect(html).not.toContain(">Height<");
-    expect(html).not.toContain(">Hair<");
+  it("renders the casting format, with a screen-reader label for height", () => {
+    const html = renderToStaticMarkup(
+      <Resume
+        resume={{ ...base, unionStatus: "Non-union", height: "6'0\"", hair: "Black", eyes: "Brown", voiceType: "Baritone" }}
+      />,
+    );
+    const visible = html
+      .replace(/<span class="sr-only">[^<]*<\/span>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&#x27;/g, "'")
+      .replace(/&quot;/g, '"');
+    expect(visible).toContain(`Non-union·6'0"·Hair: Black·Eyes: Brown·Voice: Baritone`);
+    expect(html).toContain('<span class="sr-only">Height: </span>');
   });
 
-  it("renders no list when none are set", () => {
-    expect(renderToStaticMarkup(<Resume resume={base} />)).not.toContain("<dl");
+  it("skips unset fields and renders no list when none are set", () => {
+    const html = renderToStaticMarkup(<Resume resume={{ ...base, eyes: "Brown" }} />);
+    expect(html).toContain("Eyes: Brown");
+    expect(html).not.toContain("Hair:");
+    expect(renderToStaticMarkup(<Resume resume={base} />)).not.toContain('aria-label="Stats"');
+  });
+});
+
+describe("Real content", () => {
+  it("hides empty credit categories", () => {
+    expect(html).toContain(">Film/TV</h3>");
+    expect(html).not.toContain(">Theatre</h3>");
+    expect(html).not.toContain(">Commercial</h3>");
+  });
+
+  it("renders credit titles as <cite> (italic)", () => {
+    expect(html).toContain("<cite");
+    expect(html).toMatch(/<cite[^>]*>Divorce Party<\/cite>/);
+  });
+
+  it("never shows a phone number", () => {
+    expect(html).not.toContain("tel:");
+    expect(actor.representation?.phone).toBeUndefined();
+  });
+
+  it("shows representation before the direct email", () => {
+    const agency = html.indexOf("bookings@sceagency.com");
+    const direct = html.indexOf("hello@raphaelcabrera.com");
+    expect(agency).toBeGreaterThan(-1);
+    expect(agency).toBeLessThan(direct);
+  });
+
+  it("renders only set profile links, Instagram with its handle and platform name", () => {
+    expect(html).toContain(
+      '<span class="sr-only">Instagram: </span>@itsraphaelcabrera</a>',
+    );
+    for (const name of ["Actors Access", "Casting Networks", "IMDb"]) {
+      expect(html).not.toContain(`>${name}<`);
+    }
+  });
+
+  it("does not mention playing age", () => {
+    expect(html).not.toMatch(/playing age|age range/i);
   });
 });
 

@@ -128,3 +128,14 @@ describe("reduced motion", () => {
     );
   });
 });
+
+describe("HomeLink", () => {
+  it("keeps the active look in the home link", async () => {
+    const { HomeLink } = await import("@/components/home-link");
+    render(<HomeLink>Home</HomeLink>);
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
+    render(<LookControls headshots={headshots} />);
+    fireEvent.click(screen.getByRole("button", { name: "Theatrical" }));
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/#theatrical");
+  });
+});
