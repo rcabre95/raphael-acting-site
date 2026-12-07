@@ -105,6 +105,25 @@ describe("Real content", () => {
     }
   });
 
+  it("renders each training entry as course, then 'Instructor (School)', in order", () => {
+    const rows = [...html.matchAll(
+      /<span class="font-medium">([^<]+)<\/span><span class="text-muted sm:col-span-2">([^<]+)<\/span>/g,
+    )].map((m) => `${m[1]} | ${m[2]}`);
+    expect(rows).toEqual([
+      "Core Acting Program: Level 1 | Joshua Moaney (Acting Studio Chicago)",
+      "Core Acting Program: Level 2 | Jennie Moreau (Acting Studio Chicago)",
+      "Core Acting Program: Level 3 | Sarafina Vecchio (Acting Studio Chicago)",
+      "Core Acting Program: Level 4 | Christy Arington (Acting Studio Chicago)",
+      "Beginning Voiceover | Norm Boucher (Acting Studio Chicago)",
+    ]);
+  });
+
+  it("matches the agency resume: character name, eye color, passport", () => {
+    expect(html).toContain("Jack (Supporting)");
+    expect(html).toContain("Eyes: Dark Brown");
+    expect(html).toContain("Valid US passport");
+  });
+
   it("does not mention playing age", () => {
     expect(html).not.toMatch(/playing age|age range/i);
   });
