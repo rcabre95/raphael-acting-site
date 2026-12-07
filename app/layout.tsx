@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 import { actor, primaryHeadshot, tagline } from "@/lib/actor";
+import { lookInitScript } from "@/lib/look";
 import "./globals.css";
 
 const plexSerif = IBM_Plex_Serif({
@@ -31,7 +32,8 @@ function siteBase(): URL {
 
 const title = `${actor.name} · ${actor.role}`;
 const description = `${tagline}. ${actor.bio}`;
-const ogImage = { url: primaryHeadshot.src, width: 1600, height: 2000, alt: primaryHeadshot.alt };
+// Commercial headshot, 2:3 like all headshots. Update if the real file's size differs.
+const ogImage = { url: primaryHeadshot.src, width: 1751, height: 2625, alt: primaryHeadshot.alt };
 
 export const metadata: Metadata = {
   metadataBase: siteBase(),
@@ -57,7 +59,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${plexSerif.variable} ${plexSans.variable} antialiased`}>
+    // data-look is set by the inline script before hydration, so React's
+    // server/client attribute check on <html> is expected to differ.
+    <html
+      lang="en"
+      className={`${plexSerif.variable} ${plexSans.variable} antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Sets html[data-look] from the URL hash before first paint (no wrong-look flash). */}
+        <script dangerouslySetInnerHTML={{ __html: lookInitScript }} />
+      </head>
       <body className="bg-bg text-fg">
         <a
           href="#main"

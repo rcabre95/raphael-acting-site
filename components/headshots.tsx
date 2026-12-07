@@ -19,7 +19,7 @@ export function Headshots({ actor }: { actor: Actor }) {
         {actor.headshots.map((shot) => (
           <li key={shot.src}>
             <figure>
-              <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+              <div className="relative aspect-[2/3] overflow-hidden bg-surface">
                 <Image
                   src={shot.src}
                   alt={shot.alt}
